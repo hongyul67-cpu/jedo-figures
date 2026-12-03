@@ -173,7 +173,7 @@ function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random
   var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 
 function unlock(pw){
-  return fetch('figs.json?v=2').then(function(r){ return r.json(); }).then(function(cfg){
+  return fetch('figs.json?v=3').then(function(r){ return r.json(); }).then(function(cfg){
     CFG=cfg;
     return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey'])
       .then(function(base){

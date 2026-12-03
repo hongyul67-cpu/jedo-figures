@@ -152,7 +152,7 @@ function esc(s){ return String(s).replace(/[&<>"]/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
 function unlock(pw){
-  return fetch('figs.json?v=2').then(function(r){ return r.json(); }).then(function(cfg){
+  return fetch('figs.json?v=3').then(function(r){ return r.json(); }).then(function(cfg){
     CFG=cfg;
     return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey'])
       .then(function(base){
@@ -173,6 +173,12 @@ function unlock(pw){
     if(!info) throw new Error('bad');
     /* 문제를 만드는 화면이라 교사용만 연다 */
     if(info.role !== 'teacher') throw new Error('teacheronly');
+    /* 학기 교사 코드는 그 학기 동안만(마스터 암호는 exp 없음) */
+    if(info.exp){
+      var today=new Date().toISOString().slice(0,10);
+      if(info.nbf && today<info.nbf){ var e1=new Error('early'); e1.when=info.nbf; throw e1; }
+      if(today>=info.exp) throw new Error('expired');
+    }
     return crypto.subtle.importKey('raw', b64(info.ck), 'AES-GCM', false, ['decrypt']);
   }).then(function(ck){
     CK=ck;
@@ -317,8 +323,10 @@ function tryOpen(){
   if(!pw) return;
   $('err').textContent='여는 중…';
   unlock(pw).catch(function(e){
-    $('err').textContent = String(e&&e.message)==='teacheronly'
-      ? '이 화면은 교사용 암호로만 열립니다.' : '암호가 맞지 않습니다.';
+    var m=String(e&&e.message);
+    $('err').textContent = m==='teacheronly' ? '이 화면은 교사용 암호로만 열립니다.'
+      : m==='early' ? '아직 쓸 수 없는 코드입니다. '+e.when+'부터 쓸 수 있어요.'
+      : m==='expired' ? '기간이 끝난 학기 교사 코드입니다.' : '암호가 맞지 않습니다.';
   });
 }
 $('go').onclick=tryOpen;

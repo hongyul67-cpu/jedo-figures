@@ -119,7 +119,7 @@ function b64(s){ var t = atob(s), u = new Uint8Array(t.length);
   for (var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; }
 
 function unlock(pw){
-  return fetch('figs.json?v=1').then(function(r){ return r.json(); }).then(function(cfg){
+  return fetch('figs.json?v=3').then(function(r){ return r.json(); }).then(function(cfg){
     CFG = cfg;
     var enc = new TextEncoder();
     return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey'])
