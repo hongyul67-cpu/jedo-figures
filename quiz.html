@@ -291,8 +291,9 @@ function byF(f){ for(var i=0;i<FIGS.length;i++) if(FIGS[i].f===f) return FIGS[i]
 /* 직접 만든 문제 — 그림·질문·보기가 이미 있으므로 그대로 쓴다 */
 function bankQ(){
   var all = BANK.concat(MINE), out = [];
+  var book = $('book').value;
   all.forEach(function(m){
-    var rec = byF(m.f); if(!rec) return;
+    var rec = byF(m.f); if(!rec || (book && rec.b !== book)) return;
     var idx = [0,1,2,3];
     /* 보기 순서를 섞되 정답이 어디로 갔는지 따라간다 */
     shuffle(idx);
@@ -305,7 +306,7 @@ function bankQ(){
 function begin(){
   if(MODE==='bank'){
     var qs=bankQ(), n2=parseInt($('cntSel').value,10);
-    if(!qs.length){ alert('아직 만들어진 그림 문제가 없습니다.'); return; }
+    if(!qs.length){ alert($('book').value ? '선택한 교과서의 그림 문제가 없습니다. 다른 교과서나 두 교과서 모두를 선택하세요.' : '아직 만들어진 그림 문제가 없습니다.'); return; }
     Q=qs.slice(0,n2);
     qi=0; score=0; wrong=[]; started=Date.now();
     $('home').classList.add('hide'); $('done').classList.add('hide'); $('play').classList.remove('hide');
